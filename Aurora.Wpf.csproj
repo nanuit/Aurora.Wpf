@@ -21,6 +21,7 @@
         <Version>1.0.7</Version>
         <AssemblyVersion>1.0.7</AssemblyVersion>
         <FileVersion>1.0.7</FileVersion>
+		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
 	</PropertyGroup>
 	<PropertyGroup>
 		<PublishWithAspNetCoreTargetManifest>false</PublishWithAspNetCoreTargetManifest>
