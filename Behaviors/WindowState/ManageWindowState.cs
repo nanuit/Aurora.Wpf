@@ -56,7 +56,7 @@ namespace Aurora.Wpf.Behaviors.WindowState
         public string Context
         {
             get => GetValue(ContextProperty).ToString();
-            set => SetValue(ActivatedProperty, value);
+            set => SetValue(ContextProperty, value);
         }
 
         #endregion
@@ -69,7 +69,11 @@ namespace Aurora.Wpf.Behaviors.WindowState
         /// <param name="e"></param>
         protected static void OnActivatedChanged(DependencyObject dependencyObject, DependencyPropertyChangedEventArgs e)
         {
-            
+            ManagePositions pos = dependencyObject as ManagePositions;
+            if (pos == null)
+                return;
+            pos.SetValue(ActivatedProperty, e.NewValue);
+            pos.SetState();
         }
         /// <summary>
         /// event method for Context Property change
@@ -86,7 +90,6 @@ namespace Aurora.Wpf.Behaviors.WindowState
         {
             AssociatedObject.Closing += OnClosing;
             InitConfig();
-            SetState();
         }
         /// <summary>
         /// event method when the behavior is detached from a window
@@ -114,9 +117,7 @@ namespace Aurora.Wpf.Behaviors.WindowState
 
         #endregion
         private void InitConfig()
-        {
-            if (!Activated)
-                return;
+        {          
             m_Config ??= new ConfigJson<StoredWindowState>(ConfigType.LocalProfile, string.IsNullOrEmpty(Context) ? "WindowState" : Context, AssociatedObject.Title);
             m_State ??= m_Config.Load();
         }
