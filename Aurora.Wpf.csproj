@@ -13,11 +13,14 @@
 		<ImplicitUsings>disable</ImplicitUsings>
 		<Authors>Nanuit</Authors>
 		<Description>wpf controls enhancements</Description>
-		<Copyright>Nanuit(c) 2022</Copyright>
+		<Copyright>Nanuit(c) 2024</Copyright>
 		<PackageIcon>nuget.png</PackageIcon>
-		<PackageReleaseNotes>BoolToStringConverter added, net7.0 support added</PackageReleaseNotes>
+		<PackageReleaseNotes>Fixed error in WIndowState</PackageReleaseNotes>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
         <LangVersion>latestmajor</LangVersion>
+        <Version>1.0.7</Version>
+        <AssemblyVersion>1.0.7</AssemblyVersion>
+        <FileVersion>1.0.7</FileVersion>
 	</PropertyGroup>
 	<PropertyGroup>
 		<PublishWithAspNetCoreTargetManifest>false</PublishWithAspNetCoreTargetManifest>
