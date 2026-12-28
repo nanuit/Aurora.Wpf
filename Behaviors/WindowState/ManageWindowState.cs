@@ -55,7 +55,7 @@ namespace Aurora.Wpf.Behaviors.WindowState
         /// </summary>
         public string Context
         {
-            get => GetValue(ContextProperty).ToString();
+            get => GetValue(ContextProperty) as string ?? string.Empty;
             set => SetValue(ContextProperty, value);
         }
 
@@ -90,6 +90,8 @@ namespace Aurora.Wpf.Behaviors.WindowState
         {
             AssociatedObject.Closing += OnClosing;
             InitConfig();
+            // Activated may have been set before the behavior has been attached
+            SetState();
         }
         /// <summary>
         /// event method when the behavior is detached from a window
@@ -124,6 +126,9 @@ namespace Aurora.Wpf.Behaviors.WindowState
 
         private void SetState()
         {
+            // not attached to a window yet, OnAttached restores the state
+            if (AssociatedObject == null || m_State == null)
+                return;
             if (!Activated || !m_State.Stored)
                 return;
             if (m_State.Height > System.Windows.SystemParameters.VirtualScreenHeight)
