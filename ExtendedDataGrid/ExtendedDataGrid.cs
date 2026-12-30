@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Specialized;
 using System.Data;
+using System.Linq;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
@@ -43,10 +44,95 @@ namespace Aurora.Wpf
         private static void OnLasColumnExpandChanged(DependencyObject s, DependencyPropertyChangedEventArgs e)
         {
             ExtendedDataGrid dataGrid = (ExtendedDataGrid)s;
-            if (e.NewValue == e.OldValue)
-                return;
-            dataGrid.ExpandLastColumn = (bool)e.NewValue;
+            dataGrid.LayoutUpdated -= dataGrid.OnLayoutUpdated;
+            if ((bool)e.NewValue)
+                dataGrid.LayoutUpdated += dataGrid.OnLayoutUpdated;
+            dataGrid.ExpandColumn();
+        }
 
+        private DataGridColumn? m_ExpandedColumn;
+        private double m_OriginalMinWidth;
+        private ScrollViewer? m_ScrollViewer;
+
+        private void OnLayoutUpdated(object? sender, EventArgs e)
+        {
+            ExpandColumn();
+        }
+
+        /// <summary>
+        /// The remaining space is the minimum width of the last column, so it can still grow with its content.
+        /// Columns with a star width already use the whole space.
+        /// </summary>
+        private void ExpandColumn()
+        {
+            DataGridColumn[] visible = Columns.Where(column => column.Visibility == Visibility.Visible).ToArray();
+            DataGridColumn? last = ExpandLastColumn && !visible.Any(column => column.Width.IsStar)
+                ? visible.OrderBy(column => column.DisplayIndex).LastOrDefault()
+                : null;
+            if (last != m_ExpandedColumn)
+            {
+                if (m_ExpandedColumn != null)
+                {
+                    m_ExpandedColumn.SetCurrentValue(DataGridColumn.MinWidthProperty, m_OriginalMinWidth);
+                    UpdateDisplayWidth(m_ExpandedColumn);
+                }
+                m_ExpandedColumn = last;
+                m_OriginalMinWidth = last?.MinWidth ?? 0;
+            }
+            m_ScrollViewer ??= FindScrollViewer(this);
+            if (last == null || m_ScrollViewer == null || ActualWidth <= 0)
+                return;
+            double others = visible.Where(column => column != last).Sum(column => column.ActualWidth);
+            // the viewport of the ScrollViewer is wrong in containers with an automatic width: it is only set while measuring
+            double frame = BorderThickness.Left + BorderThickness.Right + Padding.Left + Padding.Right;
+            if (m_ScrollViewer.ComputedVerticalScrollBarVisibility == Visibility.Visible
+                && m_ScrollViewer.Template?.FindName("PART_VerticalScrollBar", m_ScrollViewer) is FrameworkElement scrollBar)
+                frame += scrollBar.ActualWidth;
+            double remaining = Math.Floor(ActualWidth - frame - CellsPanelHorizontalOffset - others);
+            double width = Math.Min(Math.Max(remaining, m_OriginalMinWidth), last.MaxWidth);
+            if (Math.Abs(width - last.MinWidth) >= 1)
+                last.SetCurrentValue(DataGridColumn.MinWidthProperty, width);
+            UpdateDisplayWidth(last);
+        }
+
+        /// <summary>
+        /// The cells and headers are arranged with the display value of the width. The grid does not always update it after
+        /// a change of the minimum width, then the column would be drawn smaller than its ActualWidth.
+        /// </summary>
+        private static void UpdateDisplayWidth(DataGridColumn column)
+        {
+            DataGridLength width = column.Width;
+            // not measured yet
+            if (width.IsStar || double.IsNaN(width.DesiredValue) || double.IsNaN(width.DisplayValue))
+                return;
+            double display = Math.Min(Math.Max(width.DesiredValue, column.MinWidth), column.MaxWidth);
+            if (Math.Abs(display - width.DisplayValue) >= 1)
+                column.SetCurrentValue(DataGridColumn.WidthProperty, new DataGridLength(width.Value, width.UnitType, width.DesiredValue, display));
+        }
+
+        /// <summary>
+        /// The additional width of the expanded column is not part of the desired size. Otherwise a container that adapts
+        /// to the grid would become larger with it and never smaller again.
+        /// </summary>
+        protected override Size MeasureOverride(Size availableSize)
+        {
+            Size size = base.MeasureOverride(availableSize);
+            if (m_ExpandedColumn == null || double.IsNaN(m_ExpandedColumn.Width.DesiredValue))
+                return size;
+            double additional = m_ExpandedColumn.ActualWidth - Math.Max(m_ExpandedColumn.Width.DesiredValue, m_OriginalMinWidth);
+            return additional > 0 ? new Size(Math.Max(0, size.Width - additional), size.Height) : size;
+        }
+
+        private static ScrollViewer? FindScrollViewer(DependencyObject parent)
+        {
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+            {
+                DependencyObject child = VisualTreeHelper.GetChild(parent, i);
+                ScrollViewer? found = child as ScrollViewer ?? FindScrollViewer(child);
+                if (found != null)
+                    return found;
+            }
+            return null;
         }
 
         #endregion

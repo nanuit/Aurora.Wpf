@@ -131,6 +131,7 @@ namespace Aurora.Wpf.Controls.TreeControl
             base.ApplyTemplate();
 
             this.TreeView = this.Template.FindName("PART_TreeView", this) as TreeView;
+            if (this.TreeView == null) return;
             this.TreeView.SelectedItemChanged += this._SelectedItemChanged;
 
             //If a selected index is not specified, select first by default.
@@ -206,7 +207,8 @@ namespace Aurora.Wpf.Controls.TreeControl
 
         private void _SelectedItemChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
         {
-            if ((this.TreeView.SelectedItem as TreeItem).Content != null) this.SelectedItem = this.TreeView.SelectedItem as TreeItem;
+            // nothing is selected after the selected item was removed
+            if (e.NewValue is TreeItem item && item.Content != null) this.SelectedItem = item;
         }
 
         #endregion

@@ -5,7 +5,7 @@
 		<AssemblyName>Aurora.Wpf</AssemblyName>
 		<RootNamespace>Aurora.Wpf</RootNamespace>
 		<GeneratePackageOnBuild>True</GeneratePackageOnBuild>
-		<VersionPrefix>1.0.8</VersionPrefix>
+		<VersionPrefix>1.0.9</VersionPrefix>
 		<PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
 		<PackageRequireLicenseAcceptance>False</PackageRequireLicenseAcceptance>
 		<Nullable>enable</Nullable>
@@ -15,12 +15,12 @@
 		<Description>wpf controls enhancements</Description>
 		<Copyright>Nanuit(c) 2024</Copyright>
 		<PackageIcon>nuget.png</PackageIcon>
-		<PackageReleaseNotes>fixed crash of ManagePositions if used in xaml with a binding or without Context, added net9.0 and net10.0 support</PackageReleaseNotes>
+		<PackageReleaseNotes>ExpandLastColumn of the ExtendedDataGrid works, default template for the TreeControl, documentation in the README</PackageReleaseNotes>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
         <LangVersion>latestmajor</LangVersion>
-        <Version>1.0.8</Version>
-        <AssemblyVersion>1.0.8</AssemblyVersion>
-        <FileVersion>1.0.8</FileVersion>
+        <Version>1.0.9</Version>
+        <AssemblyVersion>1.0.9</AssemblyVersion>
+        <FileVersion>1.0.9</FileVersion>
 		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <PackageReadmeFile>README.md</PackageReadmeFile>
 	</PropertyGroup>
